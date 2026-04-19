@@ -22,3 +22,4 @@ Converted_MP4/
 dist/
 build/
 *.spec
+release/
