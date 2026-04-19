@@ -2,7 +2,7 @@
 
 一個 Windows 桌面工具，將資料夾內的 .ts 檔案批次轉為 .mp4。
 
-目前專案採單一入口：app.py。
+目前專案採單一入口：src/app.py。
 
 ## 功能重點
 
@@ -13,26 +13,27 @@
 
 ## 專案結構
 
-- app.py：唯一主程式（GUI + 轉檔流程 + FFmpeg 準備）
-- build_exe.ps1：打包單一 exe
-- make_release.ps1：產生 GitHub Releases 的 Online/Offline 兩種發佈包
-- README_給使用者.txt：給最終使用者的超簡版說明
+- src/app.py：唯一主程式（GUI + 轉檔流程 + FFmpeg 準備）
+- scripts/build_exe.ps1：打包單一 exe
+- scripts/make_release.ps1：產生 GitHub Releases 的 Online/Offline 兩種發佈包
+- docs/README_enduser.txt：給最終使用者的超簡版說明
+- assets/favicon.ico：應用程式圖示
 
 ## 開發者本機執行
 
 ```powershell
-python app.py
+python .\src\app.py
 ```
 
 ## 打包成 EXE
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\build_exe.ps1
+powershell -ExecutionPolicy Bypass -File .\scripts\build_exe.ps1
 ```
 
 完成後可取得：
 
-- dist\TS快速轉檔器.exe
+- dist\\TSConverter.exe
 
 ## 一次產生 Release 下載包（建議）
 
@@ -42,7 +43,7 @@ powershell -ExecutionPolicy Bypass -File .\build_exe.ps1
 - Offline：exe + ffmpeg.exe，離線也可用
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\make_release.ps1 -Version v1.0.0
+powershell -ExecutionPolicy Bypass -File .\scripts\make_release.ps1 -Version v1.0.0
 ```
 
 完成後會產出：
@@ -64,7 +65,7 @@ powershell -ExecutionPolicy Bypass -File .\make_release.ps1 -Version v1.0.0
 ## 最終使用者操作（可貼在 Release）
 
 1. 下載 zip 並解壓縮
-2. 雙擊 TS快速轉檔器.exe
+2. 雙擊 TSConverter.exe
 3. 選資料夾後按開始轉檔
 4. 轉檔結果在原資料夾下 Converted_MP4
 
