@@ -1,0 +1,103 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "版本標籤，例如 v2.0.0"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    # 必須在真正的 Windows 上建置：PyInstaller 不支援跨平台編譯。
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Resolve version
+        id: ver
+        shell: pwsh
+        run: |
+          if ("${{ github.event_name }}" -eq "workflow_dispatch") {
+            $version = "${{ inputs.version }}"
+          } else {
+            $version = "${{ github.ref_name }}"
+          }
+          if (-not $version) { throw "無法決定版本號" }
+          "version=$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          Write-Host "Building $version"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev,build]"
+
+      # 測試沒過就不該打包，更不該發佈。
+      - name: Run tests
+        run: pytest -q -rs
+
+      - name: Build release packages
+        shell: pwsh
+        run: .\scripts\make_release.ps1 -Version ${{ steps.ver.outputs.version }}
+
+      - name: Extract release notes from CHANGELOG
+        shell: pwsh
+        run: |
+          $version = "${{ steps.ver.outputs.version }}"
+          $bare = $version -replace '^v', ''
+          $pattern = "^##\s+\[?v?$([regex]::Escape($bare))\]?"
+
+          $collected = @()
+          $inSection = $false
+          foreach ($line in (Get-Content CHANGELOG.md -Encoding utf8)) {
+            if ($line -match $pattern) { $inSection = $true; continue }
+            if ($inSection -and $line -match '^##\s') { break }
+            if ($inSection) { $collected += $line }
+          }
+
+          if ($collected.Count -eq 0) {
+            $collected = @("這個版本的變更請見 CHANGELOG.md。")
+          }
+          ($collected -join "`n").Trim() | Set-Content -Path release_notes.md -Encoding utf8
+          Write-Host "--- release notes ---"
+          Get-Content release_notes.md
+
+      # 用 runner 內建的 gh CLI，不引入任何第三方 action。
+      - name: Create pre-release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $version = "${{ steps.ver.outputs.version }}"
+          $online = "release/TSConverter_${version}_Online.zip"
+          $offline = "release/TSConverter_${version}_Offline.zip"
+
+          foreach ($asset in @($online, $offline)) {
+            if (-not (Test-Path -LiteralPath $asset)) { throw "找不到發佈檔案：$asset" }
+            $mb = [math]::Round((Get-Item $asset).Length / 1MB, 1)
+            Write-Host "  $asset ($mb MB)"
+          }
+
+          gh release create $version $online $offline `
+            --title "TSConverter $version" `
+            --notes-file release_notes.md `
+            --prerelease
+
+      - name: Upload build artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: TSConverter-${{ steps.ver.outputs.version }}
+          path: release/*.zip
+          if-no-files-found: warn

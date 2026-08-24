@@ -196,6 +196,10 @@ powershell -ExecutionPolicy Bypass -File .\scripts\make_release.ps1 -Version v2.
 排除 `*.ts`、`*.mp4` 等影音檔案，避免不小心提交上去；`tests/fixtures/` 底下的
 合成測試檔另有例外規則。
 
+## 變更紀錄
+
+各版本的變更見 [CHANGELOG.md](CHANGELOG.md)。
+
 ## 授權
 
 本專案採 [MIT License](LICENSE)。
