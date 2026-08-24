@@ -89,10 +89,21 @@ jobs:
             Write-Host "  $asset ($mb MB)"
           }
 
-          gh release create $version $online $offline `
-            --title "TSConverter $version" `
-            --notes-file release_notes.md `
-            --prerelease
+          # 冪等：release 已存在就更新，而不是整個 workflow 失敗。
+          gh release view $version --json tagName *> $null
+          $exists = ($LASTEXITCODE -eq 0)
+          $global:LASTEXITCODE = 0
+
+          if ($exists) {
+            Write-Host "Release $version 已存在，改為更新內容與檔案"
+            gh release edit $version --title "TSConverter $version" --notes-file release_notes.md --prerelease
+            gh release upload $version $online $offline --clobber
+          } else {
+            gh release create $version $online $offline `
+              --title "TSConverter $version" `
+              --notes-file release_notes.md `
+              --prerelease
+          }
 
       - name: Upload build artifacts
         if: always()

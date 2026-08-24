@@ -45,18 +45,22 @@ class TestHappyPath:
 
 
 class TestFallbackLadder:
-    def test_pcm_audio_falls_back_to_audio_transcode(self, toolchain, fixtures, tmp_path):
-        """PCM 進不了 MP4。策略層應該直接跳過 remux，畫面仍保持無損。"""
+    def test_private_data_stream_is_ignored(self, toolchain, fixtures, tmp_path):
+        """帶私有資料串流的 TS 要能正常轉檔。
+
+        真實的行車紀錄器常把 GPS／G-sensor 遙測以私有 PES 串流夾在 TS 裡。
+        那種串流無法解碼也不該進 MP4，但它的存在不能害整個檔案轉不出來——
+        `-map 0:v:0 -map 0:a:0?` 只挑視訊與音訊，正是為了這件事。
+        """
         result = convert_file(
-            toolchain, fixtures / "h264_pcm.ts", tmp_path / "out.mp4"
+            toolchain, fixtures / "h264_datastream.ts", tmp_path / "out.mp4"
         )
         assert result.ok, result.error
-        assert result.tier_used is Tier.AUDIO_TRANSCODE
-        assert Tier.REMUX not in [a.tier for a in result.attempts]
+        assert result.tier_used is Tier.REMUX, "沒有理由重新編碼，直接封裝就該成功"
 
         video, audio = _output_streams(toolchain, result.output)
         assert video == "h264", "畫面應該原封不動"
-        assert audio == "aac", "音訊應該被轉成 MP4 相容的 AAC"
+        assert audio is None, "無法解碼的資料串流不該被帶進 MP4"
 
     def test_mpeg2_source_converts(self, toolchain, fixtures, tmp_path):
         result = convert_file(
@@ -84,7 +88,7 @@ class TestFallbackLadder:
     def test_lossless_only_refuses_to_reencode_video(self, toolchain, fixtures, tmp_path):
         result = convert_file(
             toolchain,
-            fixtures / "h264_pcm.ts",
+            fixtures / "mpeg2_mp2.ts",
             tmp_path / "out.mp4",
             lossless_only=True,
         )
@@ -125,7 +129,7 @@ class TestBatchRun:
 
         sources = [
             fixtures / "h264_aac.ts",
-            fixtures / "h264_pcm.ts",
+            fixtures / "h264_datastream.ts",
             fixtures / "null_stream.ts",
         ]
         tasks = build_tasks(toolchain, sources, tmp_path)
@@ -136,7 +140,7 @@ class TestBatchRun:
 
         by_name = {t.sources[0].name: t for t in tasks}
         assert by_name["h264_aac.ts"].state is TaskState.DONE
-        assert by_name["h264_pcm.ts"].state is TaskState.DONE
+        assert by_name["h264_datastream.ts"].state is TaskState.DONE
         assert by_name["null_stream.ts"].state is TaskState.FAILED
         assert by_name["null_stream.ts"].result.error
 

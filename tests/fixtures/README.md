@@ -16,7 +16,7 @@ python tools/make_fixtures.py
 | `null_stream.ts` | 純 null packet（PID `0x1FFF`） | 「空位元檔案」。格式合法但沒有任何節目內容，應給出清楚錯誤而非崩潰 |
 | `h264_aac.ts` | H.264 + AAC | 一切正常，第一段直接封裝就成功 |
 | `h264_mp2.ts` | H.264 + MP2 | 新版 FFmpeg 可直接封裝，舊版需靠降級 |
-| `h264_pcm.ts` | H.264 + PCM | MP4 沒有 PCM 的 codec tag，必須跳過第一段 |
+| `h264_datastream.ts` | H.264 + 私有資料串流 | 模擬行車紀錄器的 GPS／G-sensor 遙測，驗證資料串流被忽略而非造成失敗 |
 | `mpeg2_mp2.ts` | MPEG-2 + MP2 | 老機種的典型組合 |
 | `h264_noaudio.ts` | 只有視訊 | 不錄音的機種，驗證 `-map 0:a:0?` 的 optional 標記 |
 | `hevc_aac.ts` | HEVC + AAC | 驗證有加上 `-tag:v hvc1`，否則 Apple 裝置播不了 |

@@ -72,7 +72,7 @@ class TestGeneratedFixtures:
         "h264_mp2.ts",
         "mpeg2_mp2.ts",
         "h264_noaudio.ts",
-        "h264_pcm.ts",
+        "h264_datastream.ts",
         "hevc_aac.ts",
         "truncated.ts",
     ]

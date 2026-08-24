@@ -94,12 +94,14 @@ RECIPES: dict[str, dict] = {
         "audio": None,
         "note": "只有視訊沒有音訊，驗證 optional 音訊 map。",
     },
-    # PCM 音訊：便宜機種常見，而 MP4 真的沒有對應的 codec tag，
-    # `-c copy` 必定失敗。策略層應該直接跳過第一段。
-    "h264_pcm": {
+    # 私有資料串流：MPEG-TS 沒有承載 raw PCM 的標準方式，所以要求 pcm_s16le
+    # 的結果是 FFmpeg 把它寫成一條無法解碼的 private data stream。
+    # 這剛好模擬了真實行車紀錄器的常見結構——GPS／G-sensor 遙測就是以私有
+    # PES 串流夾帶在 TS 裡。用來驗證這種串流會被正確忽略而不是造成失敗。
+    "h264_datastream": {
         "video": ["-c:v", "libx264", "-preset", "ultrafast"],
         "audio": ["-c:a", "pcm_s16le"],
-        "note": "H.264 + PCM 音訊。MP4 無此 codec tag，必須從 Tier 2 起跳。",
+        "note": "H.264 + 私有資料串流（模擬 GPS 遙測），驗證資料串流被正確忽略。",
     },
     # HEVC：能直接封裝，但需要 hvc1 標記才能在 Apple 裝置上播放。
     "hevc_aac": {
