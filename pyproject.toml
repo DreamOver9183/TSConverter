@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tsconverter"
+version = "2.0.0"
+description = "把行車紀錄器的 MPEG-TS 錄影批次轉成 MP4，並在編碼不相容時自動降級重試"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+keywords = ["mpegts", "mp4", "ffmpeg", "dashcam", "converter"]
+
+dependencies = [
+    "customtkinter>=5.2",
+    "tkinterdnd2>=0.3",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4",
+    "ruff>=0.4",
+]
+build = [
+    "pyinstaller>=6.0",
+]
+
+[project.scripts]
+tsconverter = "tsconverter.cli:main"
+
+[project.gui-scripts]
+tsconverter-gui = "tsconverter.gui.app:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = ["error::DeprecationWarning"]
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests", "tools"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM"]

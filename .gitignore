@@ -1,25 +1,56 @@
-# Python cache
+# --- 個人影音檔案 -------------------------------------------------------
+# 行車紀錄器的錄影可能包含車牌、住家位置、行車路線等個人資訊，
+# 一律不進版控。測試用的 fixture 另外開例外（見下方）。
+*.ts
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.m2ts
+*.mts
+
+# 轉檔輸出
+Converted_MP4/
+output/
+
+# 測試 fixture 的例外：這些是合成畫面，不含任何個人資訊
+!tests/fixtures/**/*.ts
+!tests/fixtures/**/*.mp4
+
+# --- Python -------------------------------------------------------------
 __pycache__/
 *.py[cod]
+*.egg-info/
+.eggs/
 
-# Virtual environments
+# 虛擬環境
 .venv/
 venv/
 env/
+.venv-*/
 
-# IDE / editor
-.vscode/
-.idea/
+# 測試與型別檢查快取
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
 
-# OS files
-.DS_Store
-Thumbs.db
-
-# Local output
-Converted_MP4/
-
-# Packaging artifacts
+# --- 打包產物 -----------------------------------------------------------
 dist/
 build/
-*.spec
 release/
+*.spec
+
+# 自動下載的 FFmpeg
+ffmpeg.exe
+ffprobe.exe
+bin/
+
+# --- 編輯器與作業系統 ---------------------------------------------------
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
